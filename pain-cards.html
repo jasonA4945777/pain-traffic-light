@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#F7F2EC">
+<title>疼痛圖卡 · 看護評估指引</title>
+<style>
+  :root{
+    --sand:#F7F2EC; --sand-2:#EFE7DA; --ink:#2E2A26; --ink-soft:#6b6259;
+    --sage:#6E8B7B; --line:#e3dacd;
+    --green:#2E9E5B; --green-bg:#E6F4EB; --green-dk:#1f7a44;
+    --amber:#E0A516; --amber-bg:#FBF1D8; --amber-dk:#a9760a;
+    --red:#D64541; --red-bg:#FBE6E5; --red-dk:#b32e2b;
+    --shadow:0 6px 20px rgba(46,42,38,.12);
+    --r:20px;
+    --tap:#fff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans",system-ui,sans-serif;
+    background:var(--sand); color:var(--ink);
+    line-height:1.5; padding-bottom:84px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:0 16px;}
+
+  /* ---- top bar ---- */
+  header{position:sticky; top:0; z-index:30; background:rgba(247,242,236,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line);}
+  .topbar{max-width:520px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:10px;}
+  .brand{font-weight:800; font-size:17px; letter-spacing:.3px; flex:1; display:flex; align-items:center; gap:8px;}
+  .brand .dots{display:flex; gap:4px;}
+  .brand .dots i{width:11px;height:11px;border-radius:50%;display:block;}
+  .gear{width:42px;height:42px;border:none;background:var(--sand-2);border-radius:12px;font-size:19px;cursor:pointer;color:var(--ink);}
+  .gear:active{transform:scale(.95);}
+
+  /* ---- language switch ---- */
+  .lang{display:flex; gap:6px; max-width:520px; margin:0 auto; padding:0 16px 10px;}
+  .lang button{flex:1; padding:9px 4px; border:1.5px solid var(--line); background:#fff; border-radius:12px; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; line-height:1.2;}
+  .lang button small{display:block; font-size:10px; font-weight:500; opacity:.7; margin-top:1px;}
+  .lang button.on{background:var(--sage); border-color:var(--sage); color:#fff;}
+  .lang button.on small{opacity:.85;}
+
+  /* ---- page heading ---- */
+  .phead{padding:16px 0 6px;}
+  .phead h1{margin:0; font-size:21px; font-weight:800;}
+  .phead p{margin:4px 0 0; color:var(--ink-soft); font-size:14px;}
+
+  /* ---- cards ---- */
+  .card{background:#fff; border-radius:var(--r); box-shadow:var(--shadow); margin:14px 0; overflow:hidden; border:1px solid var(--line);}
+  .card-head{display:flex; align-items:center; gap:14px; padding:16px; cursor:pointer;}
+  .face{flex:0 0 84px;}
+  .face svg{display:block; width:84px; height:84px;}
+  .card-meta{flex:1; min-width:0;}
+  .card-meta .lvl{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; opacity:.85;}
+  .card-meta .mean{font-size:24px; font-weight:800; line-height:1.15; margin-top:2px;}
+  .card-meta .mean small{display:block; font-size:14px; font-weight:600; color:var(--ink-soft); margin-top:2px;}
+  .chev{flex:0 0 auto; color:var(--ink-soft); font-size:15px; transition:transform .25s; padding:4px;}
+  .card.open .chev{transform:rotate(180deg);}
+
+  .card.green .card-meta .lvl{color:var(--green-dk);}
+  .card.amber .card-meta .lvl{color:var(--amber-dk);}
+  .card.red   .card-meta .lvl{color:var(--red-dk);}
+
+  .card-body{display:none; padding:0 16px 16px; border-top:1px solid var(--line);}
+  .card.open .card-body{display:block; animation:slide .25s ease;}
+  @keyframes slide{from{opacity:0; transform:translateY(-6px);}to{opacity:1; transform:none;}}
+  .act-label{font-size:13px; font-weight:700; color:var(--ink-soft); margin:14px 0 8px; text-transform:uppercase; letter-spacing:.6px;}
+
+  .step{display:flex; align-items:flex-start; gap:12px; padding:11px; border-radius:14px; margin:8px 0;}
+  .step .ic{flex:0 0 40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center;}
+  .step .ic svg{width:24px;height:24px;}
+  .step .tx{flex:1; padding-top:2px;}
+  .step .tx b{display:block; font-size:16px; font-weight:700;}
+  .step .tx span{font-size:13px; color:var(--ink-soft);}
+  .card.green .step{background:var(--green-bg);} .card.green .ic{background:var(--green); color:#fff;}
+  .card.amber .step{background:var(--amber-bg);} .card.amber .ic{background:var(--amber); color:#fff;}
+  .card.red .step{background:var(--red-bg);}     .card.red .ic{background:var(--red); color:#fff;}
+
+  .warnbox{margin-top:10px; background:var(--red); color:#fff; border-radius:14px; padding:13px 14px; font-weight:700; font-size:15px; display:flex; gap:9px; align-items:center;}
+  .callbtn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; margin-top:12px; padding:18px; border:none; border-radius:16px; background:var(--red); color:#fff; font-size:19px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(214,69,65,.4);}
+  .callbtn:active{transform:scale(.98);}
+  .callbtn svg{width:24px;height:24px;}
+  .callbtn small{display:block;font-size:12px;font-weight:600;opacity:.9;}
+
+  /* ---- teach (learn) ---- */
+  .learn-card{background:#fff; border-radius:var(--r); box-shadow:var(--shadow); margin:14px 0; border:1px solid var(--line); overflow:hidden;}
+  .learn-top{display:flex; align-items:center; gap:12px; padding:14px 16px; color:#fff;}
+  .learn-top .face svg{width:54px;height:54px;}
+  .learn-top.green{background:var(--green);} .learn-top.amber{background:var(--amber);} .learn-top.red{background:var(--red);}
+  .learn-top h3{margin:0; font-size:19px; font-weight:800;}
+  .learn-top h3 small{display:block; font-size:13px; font-weight:600; opacity:.92;}
+  .learn-body{padding:14px 16px;}
+  .learn-row{margin:10px 0;}
+  .learn-row .k{font-size:12px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); display:flex; align-items:center; gap:6px;}
+  .learn-row .v{font-size:15px; margin-top:3px;}
+
+  /* ---- quiz ---- */
+  .quiz-q{background:#fff; border-radius:var(--r); box-shadow:var(--shadow); padding:18px 16px; border:1px solid var(--line); margin:14px 0;}
+  .quiz-prog{font-size:13px; color:var(--ink-soft); font-weight:700; letter-spacing:.5px;}
+  .quiz-scn{font-size:18px; font-weight:700; margin:8px 0 4px; line-height:1.4;}
+  .quiz-ask{color:var(--ink-soft); font-size:14px; margin-bottom:14px;}
+  .pick{display:flex; gap:10px;}
+  .pick button{flex:1; border:none; border-radius:16px; padding:14px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font-weight:800; font-size:14px; color:#fff;}
+  .pick button svg{width:46px;height:46px;}
+  .pick button:active{transform:scale(.96);}
+  .pick .pg{background:var(--green);} .pick .pa{background:var(--amber);} .pick .pr{background:var(--red);}
+  .fb{margin-top:14px; border-radius:16px; padding:15px; display:none;}
+  .fb.show{display:block; animation:slide .25s ease;}
+  .fb.ok{background:var(--green-bg); border:1.5px solid var(--green);}
+  .fb.no{background:var(--red-bg); border:1.5px solid var(--red);}
+  .fb h4{margin:0 0 6px; font-size:16px;}
+  .fb .corr{font-size:14px;}
+  .fb .corr b{font-weight:800;}
+  .nextbtn{margin-top:12px; width:100%; padding:15px; border:none; border-radius:14px; background:var(--ink); color:#fff; font-weight:800; font-size:16px; cursor:pointer;}
+  .nextbtn:active{transform:scale(.98);}
+  .quiz-done{text-align:center; padding:30px 16px;}
+  .quiz-done .big{font-size:54px;}
+  .quiz-done h3{margin:8px 0 4px; font-size:22px;}
+  .quiz-done p{color:var(--ink-soft); margin:0 0 18px;}
+
+  /* ---- record ---- */
+  .rec-today{background:#fff; border-radius:var(--r); box-shadow:var(--shadow); padding:18px 16px; border:1px solid var(--line); margin:14px 0;}
+  .rec-today h3{margin:0 0 3px; font-size:17px;}
+  .rec-today .date{color:var(--ink-soft); font-size:13px; margin-bottom:14px;}
+  .rec-pick{display:flex; gap:10px;}
+  .rec-pick button{flex:1; border:2px solid var(--line); background:#fff; border-radius:16px; padding:12px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; font-weight:700; font-size:13px;}
+  .rec-pick button svg{width:42px;height:42px;}
+  .rec-pick button:active{transform:scale(.96);}
+  .rec-pick button.sel-g{border-color:var(--green); background:var(--green-bg);}
+  .rec-pick button.sel-a{border-color:var(--amber); background:var(--amber-bg);}
+  .rec-pick button.sel-r{border-color:var(--red); background:var(--red-bg);}
+  .saved-tag{margin-top:12px; text-align:center; font-size:14px; font-weight:700; color:var(--green-dk); display:none;}
+  .saved-tag.show{display:block;}
+
+  .hist-h{font-size:14px; font-weight:800; color:var(--ink-soft); letter-spacing:.5px; margin:22px 4px 8px; text-transform:uppercase;}
+  .hist-item{display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:11px 14px; margin:8px 0;}
+  .hist-item .dot{width:18px;height:18px;border-radius:50%;flex:0 0 auto;}
+  .hist-item .hd{flex:1;}
+  .hist-item .hd b{font-size:14px;}
+  .hist-item .hd span{display:block; font-size:12px; color:var(--ink-soft);}
+  .hist-empty{text-align:center; color:var(--ink-soft); padding:24px 10px; font-size:14px;}
+
+  /* ---- bottom nav ---- */
+  nav{position:fixed; bottom:0; left:0; right:0; z-index:40; background:rgba(247,242,236,.95); backdrop-filter:blur(10px); border-top:1px solid var(--line);}
+  .navin{max-width:520px; margin:0 auto; display:flex;}
+  .navin button{flex:1; border:none; background:none; padding:9px 2px 10px; cursor:pointer; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:700;}
+  .navin button svg{width:24px;height:24px;}
+  .navin button.on{color:var(--sage);}
+
+  /* ---- modal (settings) ---- */
+  .ov{position:fixed; inset:0; background:rgba(46,42,38,.45); z-index:60; display:none; align-items:flex-end; justify-content:center;}
+  .ov.show{display:flex;}
+  .sheet{background:var(--sand); width:100%; max-width:520px; border-radius:24px 24px 0 0; padding:20px 18px 28px; animation:up .28s ease;}
+  @keyframes up{from{transform:translateY(100%);}to{transform:none;}}
+  .sheet h3{margin:0 0 4px; font-size:18px;}
+  .sheet p.sub{margin:0 0 16px; color:var(--ink-soft); font-size:13px;}
+  .field{margin:12px 0;}
+  .field label{display:block; font-size:13px; font-weight:700; margin-bottom:5px;}
+  .field input{width:100%; padding:13px; border:1.5px solid var(--line); border-radius:12px; font-size:16px; background:#fff; color:var(--ink);}
+  .field input:focus{outline:2px solid var(--sage); border-color:var(--sage);}
+  .sheet .save{width:100%; margin-top:8px; padding:15px; border:none; border-radius:14px; background:var(--sage); color:#fff; font-weight:800; font-size:16px; cursor:pointer;}
+  .sheet .close{width:100%; margin-top:8px; padding:13px; border:none; border-radius:14px; background:transparent; color:var(--ink-soft); font-weight:700; font-size:14px; cursor:pointer;}
+
+  .page{display:none;}
+  .page.on{display:block; animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  :focus-visible{outline:3px solid var(--sage); outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span class="dots"><i style="background:var(--green)"></i><i style="background:var(--amber)"></i><i style="background:var(--red)"></i></span>
+      <span id="brandTxt">疼痛圖卡</span>
+    </div>
+    <button class="gear" id="gearBtn" aria-label="settings">⚙️</button>
+  </div>
+  <div class="lang" id="langSwitch">
+    <button data-l="zh" class="on">中文</button>
+    <button data-l="id">Bahasa<small>Indonesia</small></button>
+    <button data-l="vi">Tiếng Việt<small>越南文</small></button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ CARDS PAGE ============ -->
+  <section class="page on" id="page-cards">
+    <div class="phead"><h1 id="cardsTitle"></h1><p id="cardsSub"></p></div>
+    <div id="cardsHost"></div>
+  </section>
+
+  <!-- ============ LEARN PAGE ============ -->
+  <section class="page" id="page-learn">
+    <div class="phead"><h1 id="learnTitle"></h1><p id="learnSub"></p></div>
+    <div id="learnHost"></div>
+  </section>
+
+  <!-- ============ QUIZ PAGE ============ -->
+  <section class="page" id="page-quiz">
+    <div class="phead"><h1 id="quizTitle"></h1><p id="quizSub"></p></div>
+    <div id="quizHost"></div>
+  </section>
+
+  <!-- ============ RECORD PAGE ============ -->
+  <section class="page" id="page-record">
+    <div class="phead"><h1 id="recTitle"></h1><p id="recSub"></p></div>
+    <div class="rec-today">
+      <h3 id="recTodayH"></h3>
+      <div class="date" id="recDate"></div>
+      <div class="rec-pick" id="recPick"></div>
+      <div class="saved-tag" id="savedTag"></div>
+    </div>
+    <div class="hist-h" id="histH"></div>
+    <div id="histHost"></div>
+  </section>
+
+</div>
+
+<nav>
+  <div class="navin" id="nav">
+    <button data-p="cards" class="on" id="navCards"></button>
+    <button data-p="learn" id="navLearn"></button>
+    <button data-p="quiz" id="navQuiz"></button>
+    <button data-p="record" id="navRecord"></button>
+  </div>
+</nav>
+
+<!-- settings sheet -->
+<div class="ov" id="ov">
+  <div class="sheet">
+    <h3 id="setH"></h3>
+    <p class="sub" id="setSub"></p>
+    <div class="field"><label id="lbName"></label><input id="inName" type="text"></div>
+    <div class="field"><label id="lbTel"></label><input id="inTel" type="tel" inputmode="tel"></div>
+    <button class="save" id="setSave"></button>
+    <button class="close" id="setClose"></button>
+  </div>
+</div>
+
+<script>
+/* ---------- safe storage (works on deploy, degrades in preview) ---------- */
+const _mem={};
+const store={
+  get(k){try{const v=localStorage.getItem(k);return v;}catch(e){return (k in _mem)?_mem[k]:null;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){_mem[k]=v;}}
+};
+
+/* ---------- SVG faces & icons ---------- */
+const FACE={
+  green:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2E9E5B" stroke-width="5"/><circle cx="36" cy="44" r="5" fill="#1f7a44"/><circle cx="64" cy="44" r="5" fill="#1f7a44"/><path d="M33 62 Q50 76 67 62" stroke="#1f7a44" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  amber:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#E0A516" stroke-width="5"/><path d="M28 38 L44 42" stroke="#a9760a" stroke-width="4.5" stroke-linecap="round"/><path d="M72 38 L56 42" stroke="#a9760a" stroke-width="4.5" stroke-linecap="round"/><circle cx="37" cy="49" r="4.5" fill="#a9760a"/><circle cx="63" cy="49" r="4.5" fill="#a9760a"/><path d="M35 68 Q42 62 50 67 Q58 72 65 66" stroke="#a9760a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+  red:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#D64541" stroke-width="5"/><path d="M27 40 L43 47 M27 47 L43 40" stroke="#b32e2b" stroke-width="4.5" stroke-linecap="round"/><path d="M73 40 L57 47 M73 47 L57 40" stroke="#b32e2b" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="12" ry="9" fill="#b32e2b"/><path d="M30 58 Q31 70 30 76" stroke="#4a9bd6" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M70 58 Q69 70 70 76" stroke="#4a9bd6" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`
+};
+const I={
+  thumb:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11"/><path d="M7 10l4-7c1.5 0 2.5 1 2.5 2.5L13 9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7"/></svg>`,
+  slow:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>`,
+  hand:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11V5a1.5 1.5 0 0 1 3 0v6"/><path d="M13 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M16 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-2a6 6 0 0 1-5.3-3.2L4 14a1.5 1.5 0 0 1 2.6-1.5L8 14"/><path d="M10 11V7a1.5 1.5 0 0 0-3 0v7"/></svg>`,
+  stop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M15 9l-6 6M9 9l6 6" stroke-linecap="round"/></svg>`,
+  cam:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l1.5-2h9L18 8h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>`,
+  phone:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>`
+};
+const navIcon={
+  cards:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg>`,
+  learn:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-7a3 3 0 0 0-3 3v11a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg>`,
+  quiz:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1.4.9-1.4 1.7v.5"/><circle cx="11.5" cy="17" r="1" fill="currentColor" stroke="none"/></svg>`,
+  record:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/><path d="M9 13l1.8 1.8L14 11"/></svg>`
+};
+
+/* ---------- i18n ---------- */
+const T={
+  zh:{
+    brand:"疼痛圖卡", nav:{cards:"圖卡",learn:"教學",quiz:"測驗",record:"紀錄"},
+    cardsTitle:"看圖卡，做評估", cardsSub:"做關節活動或擦澡時，看長輩的表情，對照下面的圖卡。",
+    learnTitle:"長輩會這樣", learnSub:"先認得長輩的反應，再對照圖卡與行動。",
+    quizTitle:"練習一下", quizSub:"看情境，點出正確的圖卡。", 
+    recTitle:"今天的紀錄", recSub:"做完照顧後，打卡今天的狀況，方便交班。",
+    recTodayH:"今天長輩的狀況？", histH:"最近紀錄", histEmpty:"還沒有紀錄。做完照顧後在上面打卡。",
+    saved:"已紀錄 ✔", levels:{green:"安全",amber:"小心",red:"危險"},
+    G:{lvl:"綠色 GREEN", mean:"安全 · 不痛", action:"行動",
+       steps:[{i:"thumb",b:"繼續做",s:"長輩放鬆、表情平靜，可以繼續照顧。"}]},
+    A:{lvl:"黃色 YELLOW", mean:"有點痛", action:"行動：放慢＆檢查",
+       steps:[
+         {i:"slow",b:"放慢動作",s:"關節活動幅度變小、速度放慢。"},
+         {i:"check",b:"檢查原因",s:"摸尿布(是不是大便)、拉衣服(是不是太緊)、看管路有沒有壓到。"},
+         {i:"hand",b:"輕拍安撫",s:"輕輕拍拍長輩，讓他放鬆。"}]},
+    R:{lvl:"紅色 RED", mean:"非常痛！", action:"行動：停止＆回報",
+       steps:[
+         {i:"stop",b:"立刻停止",s:"馬上放開手，絕對不可以硬做。"},
+         {i:"cam",b:"拍照／錄影",s:"用手機拍下長輩正在痛的表情和姿勢（幾秒就好）。"},
+         {i:"phone",b:"立刻打電話",s:"馬上打給家屬或護理師回報。"}],
+       warn:"看到紅色，一定要打電話！"},
+    callBtn:"打電話", callSub:"撥給",
+    learnRows:{see:"長輩會這樣",demo:"護理師示範",act:"你要做什麼"},
+    LG:{see:"身體軟軟的、表情平靜、安安靜靜。",demo:"輕輕拉動手臂或大腿，身體放鬆。",act:"繼續做（綠色）。"},
+    LA:{see:"眉頭揪在一起，發出「唉～唉～」的呻吟。",demo:"輕輕皺眉、嘴巴發出呻吟聲。",act:"放慢、檢查（尿布／衣服／管路）、輕拍安撫。"},
+    LR:{see:"突然大叫、全身僵硬、臉色發白、用力推開你。",demo:"臉部扭曲、身體瞬間僵硬、把手推開。",act:"立刻停止 → 拍照／錄影 → 打電話！絕對不可以硬做。"},
+    quizAsk:"這是哪一張圖卡？", quizProg:"第 {n} 題 / 共 {t} 題",
+    fbOk:"答對了！", fbNo:"再看一次", fbCorrect:"正確答案：",
+    quizNext:"下一題", quizDoneH:"全部完成！", quizDoneP:"答對 {s} / {t} 題。", quizAgain:"再做一次",
+    quizScenes:[
+      {scn:"你幫阿嬤動手腳，她身體軟軟的、表情平靜、安安靜靜。",ans:"green"},
+      {scn:"你折阿公的手，他眉頭揪在一起，發出「唉～唉～」的聲音。",ans:"amber"},
+      {scn:"你抬起阿公的腿，他突然大叫、全身僵硬、臉色發白，用力把你推開。",ans:"red"},
+      {scn:"擦澡時長輩安靜、身體放鬆、沒有皺眉。",ans:"green"}],
+    setH:"緊急聯絡設定", setSub:"設定家屬或護理師的電話，紅色圖卡的「打電話」按鈕就會撥給他。",
+    lbName:"聯絡人名稱", lbTel:"電話號碼", setSave:"儲存", setClose:"關閉",
+    namePh:"例：護理師 林小姐", telPh:"例：0912345678"
+  },
+  id:{
+    brand:"Kartu Nyeri", nav:{cards:"Kartu",learn:"Belajar",quiz:"Latihan",record:"Catatan"},
+    cardsTitle:"Lihat kartu, nilai nyeri", cardsSub:"Saat gerak sendi atau mandi, lihat wajah lansia lalu cocokkan dengan kartu di bawah.",
+    learnTitle:"Lansia akan begini", learnSub:"Kenali reaksi lansia, lalu cocokkan kartu dan tindakan.",
+    quizTitle:"Latihan", quizSub:"Lihat situasi, pilih kartu yang benar.",
+    recTitle:"Catatan hari ini", recSub:"Setelah merawat, tandai kondisi hari ini untuk operan.",
+    recTodayH:"Bagaimana kondisi lansia hari ini?", histH:"Catatan terbaru", histEmpty:"Belum ada catatan. Tandai setelah selesai merawat.",
+    saved:"Tersimpan ✔", levels:{green:"Aman",amber:"Hati-hati",red:"Bahaya"},
+    G:{lvl:"HIJAU 綠色", mean:"Aman · Tidak Sakit", action:"Tindakan",
+       steps:[{i:"thumb",b:"Lanjutkan",s:"Lansia rileks dan tenang, boleh dilanjutkan."}]},
+    A:{lvl:"KUNING 黃色", mean:"Sedikit Sakit", action:"Tindakan: Pelan-pelan & Periksa",
+       steps:[
+         {i:"slow",b:"Pelan-pelan",s:"Perkecil gerakan sendi, lakukan lebih lambat."},
+         {i:"check",b:"Periksa",s:"Cek popok (BAB?), tarik baju (terlalu ketat?), lihat selang tidak tertindih."},
+         {i:"hand",b:"Tenangkan",s:"Tepuk lembut agar lansia rileks."}]},
+    R:{lvl:"MERAH 紅色", mean:"Sangat Sakit!", action:"Tindakan: Berhenti & Lapor",
+       steps:[
+         {i:"stop",b:"Berhenti",s:"Segera lepaskan tangan. Jangan pernah dipaksa."},
+         {i:"cam",b:"Foto / Video",s:"Rekam wajah & posisi lansia saat kesakitan (beberapa detik saja)."},
+         {i:"phone",b:"Segera telepon",s:"Langsung telepon keluarga atau perawat."}],
+       warn:"Lihat MERAH, harus telepon!"},
+    callBtn:"Telepon", callSub:"Hubungi",
+    learnRows:{see:"Lansia akan begini",demo:"Contoh perawat",act:"Yang harus Anda lakukan"},
+    LG:{see:"Badan lemas, wajah tenang, diam.",demo:"Tarik lembut lengan/paha, badan rileks.",act:"Lanjutkan (Hijau)."},
+    LA:{see:"Alis berkerut, mengerang \"aduh~aduh~\".",demo:"Kerutkan alis, keluarkan suara erangan.",act:"Pelan-pelan, periksa (popok/baju/selang), tepuk menenangkan."},
+    LR:{see:"Tiba-tiba menjerit, badan kaku, wajah pucat, mendorong Anda kuat.",demo:"Wajah meringis, badan kaku, dorong tangan.",act:"Berhenti → Foto/Video → Telepon! Jangan pernah dipaksa."},
+    quizAsk:"Ini kartu yang mana?", quizProg:"Soal {n} / {t}",
+    fbOk:"Benar!", fbNo:"Lihat lagi", fbCorrect:"Jawaban benar:",
+    quizNext:"Berikutnya", quizDoneH:"Selesai semua!", quizDoneP:"Benar {s} / {t}.", quizAgain:"Ulangi",
+    quizScenes:[
+      {scn:"Anda gerakkan tangan-kaki nenek, badannya lemas, tenang, diam.",ans:"green"},
+      {scn:"Anda tekuk tangan kakek, alisnya berkerut, mengerang \"aduh~aduh~\".",ans:"amber"},
+      {scn:"Anda angkat kaki kakek, ia tiba-tiba menjerit, badan kaku, wajah pucat, mendorong Anda.",ans:"red"},
+      {scn:"Saat mandi, lansia tenang, badan rileks, tidak berkerut.",ans:"green"}],
+    setH:"Pengaturan kontak darurat", setSub:"Atur nomor keluarga/perawat. Tombol \"Telepon\" pada kartu merah akan menghubunginya.",
+    lbName:"Nama kontak", lbTel:"Nomor telepon", setSave:"Simpan", setClose:"Tutup",
+    namePh:"Contoh: Perawat Ibu Lin", telPh:"Contoh: 0912345678"
+  },
+  vi:{
+    brand:"Thẻ Đau", nav:{cards:"Thẻ",learn:"Học",quiz:"Luyện tập",record:"Ghi chép"},
+    cardsTitle:"Xem thẻ, đánh giá đau", cardsSub:"Khi vận động khớp hoặc lau người, nhìn nét mặt người già rồi đối chiếu với thẻ bên dưới.",
+    learnTitle:"Người già sẽ như thế này", learnSub:"Nhận biết phản ứng của người già, rồi đối chiếu thẻ và hành động.",
+    quizTitle:"Luyện tập", quizSub:"Xem tình huống, chọn đúng thẻ.",
+    recTitle:"Ghi chép hôm nay", recSub:"Sau khi chăm sóc, đánh dấu tình trạng hôm nay để bàn giao.",
+    recTodayH:"Hôm nay người già thế nào?", histH:"Ghi chép gần đây", histEmpty:"Chưa có ghi chép. Hãy đánh dấu sau khi chăm sóc.",
+    saved:"Đã ghi ✔", levels:{green:"An toàn",amber:"Cẩn thận",red:"Nguy hiểm"},
+    G:{lvl:"XANH 綠色", mean:"An toàn · Không đau", action:"Hành động",
+       steps:[{i:"thumb",b:"Tiếp tục",s:"Người già thư giãn, bình tĩnh, có thể tiếp tục."}]},
+    A:{lvl:"VÀNG 黃色", mean:"Hơi đau", action:"Hành động: Chậm lại & Kiểm tra",
+       steps:[
+         {i:"slow",b:"Chậm lại",s:"Giảm biên độ vận động khớp, làm chậm hơn."},
+         {i:"check",b:"Kiểm tra",s:"Sờ tã (đi cầu chưa?), kéo áo (quá chật?), xem ống có bị đè không."},
+         {i:"hand",b:"Vỗ về",s:"Vỗ nhẹ để người già thư giãn."}]},
+    R:{lvl:"ĐỎ 紅色", mean:"Rất đau!", action:"Hành động: Dừng lại & Báo cáo",
+       steps:[
+         {i:"stop",b:"Dừng ngay",s:"Buông tay ngay lập tức. Tuyệt đối không được ép."},
+         {i:"cam",b:"Chụp ảnh / Quay",s:"Quay lại nét mặt & tư thế đau của người già (chỉ vài giây)."},
+         {i:"phone",b:"Gọi điện ngay",s:"Gọi ngay cho gia đình hoặc điều dưỡng."}],
+       warn:"Thấy màu ĐỎ, phải gọi điện!"},
+    callBtn:"Gọi điện", callSub:"Gọi cho",
+    learnRows:{see:"Người già sẽ như thế này",demo:"Điều dưỡng làm mẫu",act:"Bạn phải làm gì"},
+    LG:{see:"Người mềm, nét mặt bình tĩnh, yên lặng.",demo:"Kéo nhẹ tay/đùi, cơ thể thư giãn.",act:"Tiếp tục (Xanh)."},
+    LA:{see:"Cau mày, rên \"a~a~\".",demo:"Cau mày nhẹ, phát ra tiếng rên.",act:"Chậm lại, kiểm tra (tã/áo/ống), vỗ về trấn an."},
+    LR:{see:"Đột nhiên la lớn, cứng người, mặt tái, đẩy mạnh bạn ra.",demo:"Mặt nhăn nhó, cứng người, đẩy tay ra.",act:"Dừng ngay → Chụp/Quay → Gọi điện! Tuyệt đối không ép."},
+    quizAsk:"Đây là thẻ nào?", quizProg:"Câu {n} / {t}",
+    fbOk:"Đúng rồi!", fbNo:"Xem lại", fbCorrect:"Đáp án đúng:",
+    quizNext:"Tiếp theo", quizDoneH:"Hoàn thành!", quizDoneP:"Đúng {s} / {t}.", quizAgain:"Làm lại",
+    quizScenes:[
+      {scn:"Bạn vận động tay chân cho bà, người bà mềm, bình tĩnh, yên lặng.",ans:"green"},
+      {scn:"Bạn gập tay ông, ông cau mày, rên \"a~a~\".",ans:"amber"},
+      {scn:"Bạn nâng chân ông, ông đột nhiên la lớn, cứng người, mặt tái, đẩy bạn ra.",ans:"red"},
+      {scn:"Khi lau người, người già yên lặng, thư giãn, không cau mày.",ans:"green"}],
+    setH:"Cài đặt liên hệ khẩn cấp", setSub:"Đặt số của gia đình/điều dưỡng. Nút \"Gọi điện\" ở thẻ đỏ sẽ gọi cho họ.",
+    lbName:"Tên liên hệ", lbTel:"Số điện thoại", setSave:"Lưu", setClose:"Đóng",
+    namePh:"VD: Điều dưỡng cô Lin", telPh:"VD: 0912345678"
+  }
+};
+
+/* ---------- state ---------- */
+let lang = store.get("pc_lang") || "zh";
+let quizOrder=[], quizPos=0, quizScore=0, quizAnswered=false;
+
+/* ---------- render: cards ---------- */
+function cardBlock(key,cls){
+  const d=T[lang][key];
+  let steps=d.steps.map(s=>`
+    <div class="step"><div class="ic">${I[s.i]}</div>
+    <div class="tx"><b>${s.b}</b><span>${s.s}</span></div></div>`).join("");
+  let warn = d.warn?`<div class="warnbox">⚠️ ${d.warn}</div>`:"";
+  let call="";
+  if(cls==="red"){
+    const nm=store.get("pc_name")||"", tel=store.get("pc_tel")||"";
+    const sub = tel? (T[lang].callSub+" "+(nm||tel)) : T[lang].setSub;
+    call = `<button class="callbtn" onclick="doCall()">${I.phone}<span>${T[lang].callBtn}<small>${sub}</small></span></button>`;
+  }
+  return `<div class="card ${cls}" data-card>
+    <div class="card-head" onclick="toggleCard(this)">
+      <div class="face">${FACE[cls]}</div>
+      <div class="card-meta"><div class="lvl">${d.lvl}</div>
+        <div class="mean">${d.mean}</div></div>
+      <div class="chev">▾</div>
+    </div>
+    <div class="card-body">
+      <div class="act-label">${d.action}</div>
+      ${steps}${warn}${call}
+    </div>
+  </div>`;
+}
+function renderCards(){
+  const t=T[lang];
+  document.getElementById("cardsTitle").textContent=t.cardsTitle;
+  document.getElementById("cardsSub").textContent=t.cardsSub;
+  document.getElementById("cardsHost").innerHTML =
+    cardBlock("G","green")+cardBlock("A","amber")+cardBlock("R","red");
+}
+function toggleCard(el){ el.closest(".card").classList.toggle("open"); }
+function doCall(){
+  const tel=store.get("pc_tel");
+  if(tel){ window.location.href="tel:"+tel.replace(/[^0-9+]/g,""); }
+  else{ openSet(); }
+}
+
+/* ---------- render: learn ---------- */
+function learnBlock(rowsKey,cls,faceKey){
+  const t=T[lang], d=t[rowsKey], r=t.learnRows;
+  const map={green:"安全",amber:"小心",red:"危險"};
+  return `<div class="learn-card">
+    <div class="learn-top ${cls}">
+      <div class="face">${FACE[faceKey]}</div>
+      <h3>${t[ {green:'G',amber:'A',red:'R'}[cls] ].mean}<small>${t[ {green:'G',amber:'A',red:'R'}[cls] ].lvl}</small></h3>
+    </div>
+    <div class="learn-body">
+      <div class="learn-row"><div class="k">👁 ${r.see}</div><div class="v">${d.see}</div></div>
+      <div class="learn-row"><div class="k">👩‍⚕️ ${r.demo}</div><div class="v">${d.demo}</div></div>
+      <div class="learn-row"><div class="k">✅ ${r.act}</div><div class="v">${d.act}</div></div>
+    </div></div>`;
+}
+function renderLearn(){
+  const t=T[lang];
+  document.getElementById("learnTitle").textContent=t.learnTitle;
+  document.getElementById("learnSub").textContent=t.learnSub;
+  document.getElementById("learnHost").innerHTML =
+    learnBlock("LG","green","green")+learnBlock("LA","amber","amber")+learnBlock("LR","red","red");
+}
+
+/* ---------- render: quiz ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(){
+  quizOrder=shuffle(T[lang].quizScenes.map((_,i)=>i));
+  quizPos=0; quizScore=0; quizAnswered=false; renderQuiz();
+}
+function renderQuiz(){
+  const t=T[lang];
+  document.getElementById("quizTitle").textContent=t.quizTitle;
+  document.getElementById("quizSub").textContent=t.quizSub;
+  const host=document.getElementById("quizHost");
+  if(quizPos>=quizOrder.length){
+    host.innerHTML=`<div class="quiz-q quiz-done">
+      <div class="big">${quizScore===quizOrder.length?'🎉':'💪'}</div>
+      <h3>${t.quizDoneH}</h3>
+      <p>${t.quizDoneP.replace('{s}',quizScore).replace('{t}',quizOrder.length)}</p>
+      <button class="nextbtn" onclick="startQuiz()">${t.quizAgain}</button></div>`;
+    return;
+  }
+  const sc=t.quizScenes[quizOrder[quizPos]];
+  host.innerHTML=`<div class="quiz-q">
+    <div class="quiz-prog">${t.quizProg.replace('{n}',quizPos+1).replace('{t}',quizOrder.length)}</div>
+    <div class="quiz-scn">${sc.scn}</div>
+    <div class="quiz-ask">${t.quizAsk}</div>
+    <div class="pick">
+      <button class="pg" onclick="answer('green')">${FACE.green}${t.G.mean.split('·')[0].trim()}</button>
+      <button class="pa" onclick="answer('amber')">${FACE.amber}${t.A.mean}</button>
+      <button class="pr" onclick="answer('red')">${FACE.red}${t.R.mean}</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </div>`;
+}
+function answer(choice){
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const t=T[lang], sc=t.quizScenes[quizOrder[quizPos]], ok=(choice===sc.ans);
+  if(ok) quizScore++;
+  const cd={green:t.G,amber:t.A,red:t.R}[sc.ans];
+  const fb=document.getElementById("fb");
+  fb.className="fb show "+(ok?"ok":"no");
+  fb.innerHTML=`<h4>${ok?'✅ '+t.fbOk:'❌ '+t.fbNo}</h4>
+    <div class="corr">${t.fbCorrect} <b>${cd.mean}</b><br>${cd.steps.map(s=>'• '+s.b).join('　')}</div>
+    <button class="nextbtn" onclick="nextQuiz()">${t.quizNext}</button>`;
+}
+function nextQuiz(){ quizPos++; quizAnswered=false; renderQuiz(); }
+
+/* ---------- render: record ---------- */
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function getLog(){try{return JSON.parse(store.get("pc_log")||"[]");}catch(e){return [];}}
+function setLog(l){store.set("pc_log",JSON.stringify(l));}
+function renderRecord(){
+  const t=T[lang];
+  document.getElementById("recTitle").textContent=t.recTitle;
+  document.getElementById("recSub").textContent=t.recSub;
+  document.getElementById("recTodayH").textContent=t.recTodayH;
+  document.getElementById("histH").textContent=t.histH;
+  const d=new Date();
+  const wk=["日","一","二","三","四","五","六"][d.getDay()];
+  document.getElementById("recDate").textContent=todayKey()+(lang==="zh"?("（"+wk+"）"):"");
+  const log=getLog(), today=log.find(e=>e.d===todayKey());
+  const cols=[["green","sel-g","G"],["amber","sel-a","A"],["red","sel-r","R"]];
+  document.getElementById("recPick").innerHTML=cols.map(([c,sel,k])=>
+    `<button class="${today&&today.c===c?sel:''}" onclick="saveToday('${c}')">${FACE[c]}${t[k].mean.split('·')[0].split('!')[0].split('！')[0].trim()}</button>`).join("");
+  const st=document.getElementById("savedTag"); st.textContent=t.saved;
+  st.className="saved-tag"+(today?" show":"");
+  // history
+  const host=document.getElementById("histHost");
+  if(!log.length){host.innerHTML=`<div class="hist-empty">${t.histEmpty}</div>`;return;}
+  const colName={green:t.levels.green,amber:t.levels.amber,red:t.levels.red};
+  const colHex={green:"var(--green)",amber:"var(--amber)",red:"var(--red)"};
+  host.innerHTML=log.slice().reverse().slice(0,30).map(e=>
+    `<div class="hist-item"><span class="dot" style="background:${colHex[e.c]}"></span>
+     <div class="hd"><b>${colName[e.c]}</b><span>${e.d}${e.t?' · '+e.t:''}</span></div></div>`).join("");
+}
+function saveToday(c){
+  const log=getLog(), k=todayKey();
+  const now=new Date(), tm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const i=log.findIndex(e=>e.d===k);
+  if(i>=0){log[i]={d:k,c,t:tm};}else{log.push({d:k,c,t:tm});}
+  setLog(log); renderRecord();
+}
+
+/* ---------- settings ---------- */
+function openSet(){
+  const t=T[lang];
+  document.getElementById("setH").textContent=t.setH;
+  document.getElementById("setSub").textContent=t.setSub;
+  document.getElementById("lbName").textContent=t.lbName;
+  document.getElementById("lbTel").textContent=t.lbTel;
+  document.getElementById("setSave").textContent=t.setSave;
+  document.getElementById("setClose").textContent=t.setClose;
+  const inN=document.getElementById("inName"), inT=document.getElementById("inTel");
+  inN.placeholder=t.namePh; inT.placeholder=t.telPh;
+  inN.value=store.get("pc_name")||""; inT.value=store.get("pc_tel")||"";
+  document.getElementById("ov").classList.add("show");
+}
+function closeSet(){document.getElementById("ov").classList.remove("show");}
+
+/* ---------- language + nav ---------- */
+function applyLang(){
+  const t=T[lang];
+  document.documentElement.lang = lang==="zh"?"zh-Hant":lang;
+  document.getElementById("brandTxt").textContent=t.brand;
+  document.getElementById("navCards").innerHTML=navIcon.cards+"<span>"+t.nav.cards+"</span>";
+  document.getElementById("navLearn").innerHTML=navIcon.learn+"<span>"+t.nav.learn+"</span>";
+  document.getElementById("navQuiz").innerHTML=navIcon.quiz+"<span>"+t.nav.quiz+"</span>";
+  document.getElementById("navRecord").innerHTML=navIcon.record+"<span>"+t.nav.record+"</span>";
+  document.querySelectorAll("#langSwitch button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  renderCards(); renderLearn(); startQuiz(); renderRecord();
+}
+function showPage(p){
+  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="page-"+p));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  if(p==="quiz") startQuiz();
+  if(p==="record") renderRecord();
+  window.scrollTo(0,0);
+}
+
+/* ---------- wire up ---------- */
+document.getElementById("langSwitch").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  lang=b.dataset.l; store.set("pc_lang",lang); applyLang();
+});
+document.getElementById("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return; showPage(b.dataset.p);
+});
+document.getElementById("gearBtn").addEventListener("click",openSet);
+document.getElementById("setClose").addEventListener("click",closeSet);
+document.getElementById("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSet();});
+document.getElementById("setSave").addEventListener("click",()=>{
+  store.set("pc_name",document.getElementById("inName").value.trim());
+  store.set("pc_tel",document.getElementById("inTel").value.trim());
+  closeSet(); renderCards();
+});
+
+applyLang();
+</script>
+</body>
+</html>
